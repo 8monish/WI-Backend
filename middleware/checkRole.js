@@ -1,7 +1,5 @@
 const checkRole = (req, res, next) => {
-  const role = req.body.role;
-
-  if (role !== "admin") {
+  if (req.user?.role !== "admin") {
     return res.status(403).json({
       message: "Only admin can perform this action",
     });

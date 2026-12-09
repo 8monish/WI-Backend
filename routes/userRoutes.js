@@ -4,6 +4,7 @@ import upload from "../middleware/upload.js";
 import cloudinary from "../config/cloudinary.js";
 import streamifier from "streamifier";
 import checkRole from "../middleware/checkRole.js";
+import authenticate from "../middleware/authenticate.js";
 
 const router = express.Router();
 
@@ -29,7 +30,7 @@ const uploadToCloudinary = (fileBuffer) => {
 };
 
 // CREATE USER
-router.post("/", upload.single("image"), async (req, res) => {
+router.post("/", authenticate, checkRole, upload.single("image"), async (req, res) => {
   let uploadedPublicId;
   try {
     const { name, email, age, role } = req.body;
@@ -100,7 +101,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // UPDATE USER
-router.put("/:id", upload.single("image"), async (req, res) => {
+router.put("/:id", authenticate, checkRole, upload.single("image"), async (req, res) => {
   let newPublicId;
 
   try {
@@ -160,7 +161,7 @@ router.put("/:id", upload.single("image"), async (req, res) => {
 });
 
 // DELETE USER
-router.delete("/:id", checkRole, async (req, res) => {
+router.delete("/:id", authenticate, checkRole, async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
 
